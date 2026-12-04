@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextBuddy ✨ Your Cozy Texting Helper</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter for soft, friendly, ultra-legible typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FFFDFB',
+                            100: '#FDF8F5',
+                            200: '#F7EDE6',
+                        },
+                        blush: {
+                            50: '#FFF5F7',
+                            100: '#FFE4EA',
+                            200: '#FECDD6',
+                            400: '#FB7185',
+                            500: '#F43F5E',
+                            600: '#E11D48',
+                        },
+                        sage: {
+                            50: '#F4F7F5',
+                            100: '#E3EBE6',
+                            600: '#4A7C59',
+                        },
+                        lavender: {
+                            50: '#F8F6FF',
+                            100: '#EFEAFF',
+                            500: '#8B5CF6',
+                            600: '#7C3AED',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(244, 63, 94, 0.06), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+                        'card': '0 4px 20px -2px rgba(45, 35, 30, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle animations and clean scrollbar */
+        body {
+            background-color: #FDF8F5;
+            color: #3D3532;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .pill-transition {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .pill-transition:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-float {
+            animation: floatGentle 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card-enter {
+            animation: fadeInSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blush-200 selection:text-blush-600 pb-12">
+
+    <!-- Top Reassurance Banner -->
+    <div class="bg-gradient-to-r from-blush-100/80 via-lavender-100/80 to-cream-200/80 border-b border-blush-200/40 px-4 py-2.5 text-center">
+        <p class="text-xs sm:text-sm font-medium text-stone-600 flex items-center justify-center gap-1.5">
+            <span>🌸</span>
+            <span>Take a deep breath—you've got this! No pressure to sound perfect.</span>
+        </p>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-xl mx-auto px-4 pt-6 sm:pt-8 space-y-6">
+        
+        <!-- Header -->
+        <header class="text-center space-y-1.5">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white shadow-soft mb-1 animate-float border border-blush-100">
+                <span class="text-2xl" role="img" aria-label="Sparkles and speech bubble">💬</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-800">
+                TextBuddy
+            </h1>
+            <p class="text-sm sm:text-base text-stone-500 max-w-md mx-auto leading-relaxed">
+                Drop your messy thoughts below, pick who it's for, and I'll help you find the right words.
+            </p>
+        </header>
+
+        <!-- Error / Info Toast Box (Replaces alert()) -->
+        <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-stone-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 transition-all duration-300">
+            <div class="flex items-center gap-2.5 text-sm font-medium">
+                <span id="toast-icon">💡</span>
+                <span id="toast-message">Message goes here</span>
+            </div>
+            <button onclick="hideToast()" class="text-stone-400 hover:text-white p-1 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Step 1: Recipient Selector -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-stone-100/80 space-y-3.5" aria-labelledby="step-recipient">
+            <div class="flex items-center justify-between">
+                <h2 id="step-recipient" class="font-display text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-blush-100 text-blush-600 text-xs font-extrabold flex items-center justify-center">1</span>
+                    Who is this for?
+                </h2>
+                <span class="text-xs font-medium text-stone-400">Pick one</span>
+            </div>
+
+            <!-- Recipient Grid -->
+            <div id="recipient-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Custom Recipient Input (Hidden unless 'Custom' is selected) -->
+            <div id="custom-recipient-wrapper" class="hidden pt-1 transition-all">
+                <label for="custom-recipient-input" class="sr-only">Who are you texting?</label>
+                <input 
+                    type="text" 
+                    id="custom-recipient-input" 
+                    placeholder="e.g., My neighbor, Soccer coach, Aunt Sarah..." 
+                    class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-blush-200 text-stone-800 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-blush-400/50 focus:border-blush-400 transition-all"
+                >
+            </div>
+        </section>
+
+        <!-- Step 2: Vibe / Style Selector -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-stone-100/80 space-y-3.5" aria-labelledby="step-vibe">
+            <div class="flex items-center justify-between">
+                <h2 id="step-vibe" class="font-display text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-600 text-xs font-extrabold flex items-center justify-center">2</span>
+                    What's the vibe?
+                </h2>
+                <span class="text-xs font-medium text-stone-400">How should it feel?</span>
+            </div>
+
+            <!-- Vibe Pills -->
+            <div id="vibe-grid" class="flex flex-wrap gap-2">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Step 3: Low-Pressure Brain-Dump Input -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-stone-100/80 space-y-3.5" aria-labelledby="step-input">
+            <div class="flex items-center justify-between">
+                <h2 id="step-input" class="font-display text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-600 text-xs font-extrabold flex items-center justify-center">3</span>
+                    Brain-dump your thoughts or keywords
+                </h2>
+                <button 
+                    type="button" 
+                    id="clear-btn"
+                    onclick="clearInput()"
+                    class="hidden text-xs font-medium text-stone-400 hover:text-stone-600 px-2 py-1 rounded-lg hover:bg-stone-100 transition-colors"
+                >
+                    Clear
+                </button>
+            </div>
+
+            <!-- Helper Tip Pill -->
+            <div class="bg-cream-100/90 border border-cream-200 rounded-2xl p-3 flex items-start gap-2.5">
+                <span class="text-base leading-none mt-0.5">💌</span>
+                <p class="text-xs sm:text-sm text-stone-600 leading-snug">
+                    <strong class="font-semibold text-stone-700">Got a text you don't know how to reply to?</strong> Paste what they said right here too, plus what you want to say back!
+                </p>
+            </div>
+
+            <!-- Textarea -->
+            <div class="relative">
+                <textarea 
+                    id="thought-input" 
+                    rows="4" 
+                    placeholder="Just type keywords or messy thoughts... e.g., 'running 10 mins late traffic sorry' or 'they asked if I want to hang out friday, I'm tired and wanna stay home without sounding mean'"
+                    class="w-full p-4 rounded-2xl bg-cream-50 border border-stone-200/90 text-stone-800 placeholder-stone-400 text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-blush-400/50 focus:border-blush-400 transition-all resize-none"
+                ></textarea>
+            </div>
+
+            <!-- Generate Button -->
+            <button 
+                type="button" 
+                id="generate-btn"
+                onclick="handleGenerate()"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blush-500 to-rose-400 hover:from-blush-600 hover:to-rose-500 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-blush-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+                <span id="generate-btn-text">Help Me Write This ✨</span>
+            </button>
+        </section>
+
+        <!-- Loading State (Cozy Pulse) -->
+        <section id="loading-section" class="hidden bg-white rounded-3xl p-8 shadow-card border border-blush-100 text-center space-y-3">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blush-50 text-blush-500 animate-bounce">
+                <span class="text-2xl">🪄</span>
+            </div>
+            <h3 class="font-display font-bold text-stone-800 text-base sm:text-lg">Putting your words together...</h3>
+            <p class="text-xs sm:text-sm text-stone-500 max-w-xs mx-auto">
+                Finding a few natural options that sound just like you.
+            </p>
+        </section>
+
+        <!-- Step 4: Results Section -->
+        <section id="results-section" class="hidden space-y-4 pt-2" aria-live="polite">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="font-display text-lg font-bold text-stone-800 flex items-center gap-2">
+                    <span>✨</span> Pick your favorite
+                </h2>
+                <span id="active-tweak-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-lavender-100 text-lavender-600">
+                    Tweaked
+                </span>
+            </div>
+
+            <!-- Generated Cards Container -->
+            <div id="cards-container" class="space-y-3.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Quick Tweak Bar -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-stone-100 space-y-3">
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 text-center">
+                    Want to adjust these a little?
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button 
+                        type="button" 
+                        onclick="handleTweak('Make all options shorter, punchier, and more concise')"
+                        class="pill-transition px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-blush-50 text-stone-700 hover:text-blush-600 border border-stone-200/70 hover:border-blush-200 text-xs sm:text-sm font-medium flex items-center gap-1.5"
+                    >
+                        <span>✂️</span> Make it shorter
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="handleTweak('Make all options sound more casual, relaxed, and everyday')"
+                        class="pill-transition px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-blush-50 text-stone-700 hover:text-blush-600 border border-stone-200/70 hover:border-blush-200 text-xs sm:text-sm font-medium flex items-center gap-1.5"
+                    >
+                        <span>👟</span> More casual
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="handleTweak('Add a few cute, natural emojis that fit the vibe')"
+                        class="pill-transition px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-blush-50 text-stone-700 hover:text-blush-600 border border-stone-200/70 hover:border-blush-200 text-xs sm:text-sm font-medium flex items-center gap-1.5"
+                    >
+                        <span>😊</span> Add emojis
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="handleTweak('Remove emojis and keep the text clean')"
+                        class="pill-transition px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-blush-50 text-stone-700 hover:text-blush-600 border border-stone-200/70 hover:border-blush-200 text-xs sm:text-sm font-medium flex items-center gap-1.5"
+                    >
+                        <span>🌿</span> Less emojis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Encouragement -->
+        <footer class="text-center pt-4 pb-6 px-4">
+            <p class="text-xs text-stone-400 leading-relaxed">
+                Remember: The people who care about you are just happy to hear from you. 💕
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. APP STATE & CONFIGURATION
+        // ==========================================
+        const RECIPIENTS = [
+            { id: 'boyfriend', label: 'Boyfriend / Crush', icon: '💕' },
+            { id: 'bestie', label: 'Bestie / Friend', icon: '👯‍♀️' },
+            { id: 'family', label: 'Family', icon: '🏡' },
+            { id: 'work', label: 'Work / Boss', icon: '💼' },
+            { id: 'teacher', label: 'Teacher / School', icon: '📚' },
+            { id: 'custom', label: 'Custom...', icon: '✏️' }
+        ];
+
+        const VIBES = [
+            { id: 'sweet', label: 'Sweet & Warm', emoji: '🥰' },
+            { id: 'chill', label: 'Chill & Casual', emoji: '✌️' },
+            { id: 'funny', label: 'Funny & Playful', emoji: '😂' },
+            { id: 'flirty', label: 'Flirty', emoji: '😉' },
+            { id: 'polite', label: 'Polite & Professional', emoji: '✨' },
+            { id: 'honest', label: 'Honest / Serious', emoji: '💭' },
+            { id: 'boundary', label: 'Firm / Setting a Boundary', emoji: '🛡️' },
+            { id: 'apologetic', label: 'Apologetic / Sad', emoji: '🥺' }
+        ];
+
+        let state = {
+            selectedRecipient: 'bestie',
+            customRecipientText: '',
+            selectedVibe: 'sweet',
+            isGenerating: false,
+            lastOptions: []
+        };
+
+        // ==========================================
+        // 2. INITIALIZATION & UI RENDERING
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecipients();
+            renderVibes();
+
+            const thoughtInput = document.getElementById('thought-input');
+            const clearBtn = document.getElementById('clear-btn');
+            const customInput = document.getElementById('custom-recipient-input');
+
+            thoughtInput.addEventListener('input', () => {
+                if (thoughtInput.value.trim().length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            });
+
+            customInput.addEventListener('input', (e) => {
+                state.customRecipientText = e.target.value;
+            });
+        });
+
+        function renderRecipients() {
+            const grid = document.getElementById('recipient-grid');
+            grid.innerHTML = RECIPIENTS.map(item => {
+                const isSelected = state.selectedRecipient === item.id;
+                const baseClasses = "pill-transition flex flex-col items-center justify-center p-3 rounded-2xl border text-center cursor-pointer select-none min-h-[76px]";
+                const activeClasses = isSelected 
+                    ? "bg-blush-50 border-blush-400 text-blush-600 shadow-sm ring-2 ring-blush-400/20 font-semibold" 
+                    : "bg-cream-50/70 border-stone-200/70 text-stone-600 hover:bg-cream-100 hover:border-stone-300 font-medium";
+
+                return `
+                    <button 
+                        type="button" 
+                        onclick="selectRecipient('${item.id}')"
+                        class="${baseClasses} ${activeClasses}"
+                        aria-pressed="${isSelected}"
+                    >
+                        <span class="text-xl mb-1" role="img" aria-hidden="true">${item.icon}</span>
+                        <span class="text-xs sm:text-sm leading-tight">${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const customWrapper = document.getElementById('custom-recipient-wrapper');
+            if (state.selectedRecipient === 'custom') {
+                customWrapper.classList.remove('hidden');
+                setTimeout(() => document.getElementById('custom-recipient-input').focus(), 50);
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+        }
+
+        function renderVibes() {
+            const grid = document.getElementById('vibe-grid');
+            grid.innerHTML = VIBES.map(item => {
+                const isSelected = state.selectedVibe === item.id;
+                const baseClasses = "pill-transition inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border text-xs sm:text-sm cursor-pointer select-none";
+                const activeClasses = isSelected
+                    ? "bg-lavender-100 border-lavender-500 text-lavender-600 font-semibold shadow-sm ring-2 ring-lavender-500/20"
+                    : "bg-cream-50/70 border-stone-200/70 text-stone-600 hover:bg-cream-100 hover:border-stone-300 font-medium";
+
+                return `
+                    <button 
+                        type="button" 
+                        onclick="selectVibe('${item.id}')"
+                        class="${baseClasses} ${activeClasses}"
+                        aria-pressed="${isSelected}"
+                    >
+                        <span role="img" aria-hidden="true">${item.emoji}</span>
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectRecipient(id) {
+            state.selectedRecipient = id;
+            renderRecipients();
+        }
+
+        function selectVibe(id) {
+            state.selectedVibe = id;
+            renderVibes();
+        }
+
+        function clearInput() {
+            const thoughtInput = document.getElementById('thought-input');
+            thoughtInput.value = '';
+            document.getElementById('clear-btn').classList.add('hidden');
+            thoughtInput.focus();
+        }
+
+        // ==========================================
+        // 3. TOAST NOTIFICATIONS (NO ALERT())
+        // ==========================================
+        let toastTimeout;
+        function showToast(message, icon = '💡') {
+            const toastBox = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toastBox.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 3500);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-box').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. GEMINI API INTEGRATION
+        // ==========================================
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function getRecipientLabel() {
+            if (state.selectedRecipient === 'custom') {
+                return state.customRecipientText.trim() || 'Someone';
+            }
+            const found = RECIPIENTS.find(r => r.id === state.selectedRecipient);
+            return found ? found.label : 'Friend';
+        }
+
+        function getVibeLabel() {
+            const found = VIBES.find(v => v.id === state.selectedVibe);
+            return found ? found.label : 'Sweet & Warm';
+        }
+
+        async function handleGenerate(tweakInstruction = null) {
+            if (state.isGenerating) return;
+
+            const rawThoughts = document.getElementById('thought-input').value.trim();
+            if (!rawThoughts) {
+                showToast("Type a few keywords or paste a text first so I know what you're thinking!", "💭");
+                document.getElementById('thought-input').focus();
+                return;
+            }
+
+            if (state.selectedRecipient === 'custom' && !state.customRecipientText.trim()) {
+                showToast("Tell me who you're texting in the custom box above!", "✏️");
+                document.getElementById('custom-recipient-input').focus();
+                return;
+            }
+
+            const recipientLabel = getRecipientLabel();
+            const vibeLabel = getVibeLabel();
+
+            // UI Loading state
+            state.isGenerating = true;
+            const generateBtn = document.getElementById('generate-btn');
+            const generateBtnText = document.getElementById('generate-btn-text');
+            const loadingSection = document.getElementById('loading-section');
+            const resultsSection = document.getElementById('results-section');
+            const tweakBadge = document.getElementById('active-tweak-badge');
+
+            generateBtn.disabled = true;
+            generateBtnText.textContent = "Thinking of words...";
+            loadingSection.classList.remove('hidden');
+            
+            if (!tweakInstruction) {
+                resultsSection.classList.add('hidden');
+                tweakBadge.classList.add('hidden');
+            }
+
+            // Smooth scroll to loading indicator on mobile
+            loadingSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            const systemPrompt = `You are TextBuddy, a warm, encouraging, emotionally intelligent texting assistant helping a shy, less-confident teenage girl craft text messages.
+Your goal is to translate her messy thoughts, keywords, or received messages she wants to reply to into natural, authentic, age-appropriate text messages she feels confident sending.
+
+Guidelines:
+- Recipient: ${recipientLabel}
+- Desired Vibe: ${vibeLabel}
+- Tone & Authenticity: Keep the language completely natural, relatable, and modern (like how a real teen actually texts—not stiff, overly formal, or cringe/overly slangy). 
+- Exception: If the recipient is "Work / Boss" or "Teacher / School", keep it respectful, clear, and appropriately polite while still sounding warm and human.
+- If she pasted a message she received along with what she wants to say, craft replies that directly respond to that message smoothly.
+- Provide exactly 3 distinct options with different lengths/flavors:
+  1. "Short & Sweet" (brief, low-pressure, easy to send)
+  2. "Warm & Natural" (balanced, friendly, everyday conversational)
+  3. "A Little Extra" (slightly more expressive, thoughtful, or playful depending on the vibe)
+- Do NOT include quotation marks around the generated text messages.`;
+
+            let userQuery = `Who I'm texting: ${recipientLabel}\nVibe I want: ${vibeLabel}\nMy messy thoughts / what I'm trying to say:\n"${rawThoughts}"`;
+
+            if (tweakInstruction && state.lastOptions.length > 0) {
+                userQuery += `\n\nPrevious suggestions were:\n${state.lastOptions.map((o, i) => `${i + 1}. ${o.message}`).join('\n')}\n\nPlease refine and rewrite the 3 options with this adjustment: ${tweakInstruction}`;
+            }
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        description: "3 distinct text message options tailored to the recipient and vibe.",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                label: {
+                                    type: "STRING",
+                                    description: "Short label for this option, e.g., 'Short & Sweet', 'Warm & Natural', or 'A Little Extra'"
+                                },
+                                message: {
+                                    type: "STRING",
+                                    description: "The ready-to-send text message without surrounding quotes."
+                                }
+                            },
+                            required: ["label", "message"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("Empty response from AI");
+
+                const parsedOptions = JSON.parse(jsonText);
+                state.lastOptions = parsedOptions;
+
+                renderResults(parsedOptions, Boolean(tweakInstruction));
+            } catch (error) {
+                showToast("Oops, my brain froze for a second! Tap the button to try again.", "🌸");
+            } finally {
+                state.isGenerating = false;
+                generateBtn.disabled = false;
+                generateBtnText.textContent = "Help Me Write This ✨";
+                loadingSection.classList.add('hidden');
+            }
+        }
+
+        function handleTweak(instruction) {
+            handleGenerate(instruction);
+        }
+
+        // ==========================================
+        // 5. RENDER RESULTS & ONE-TAP COPY
+        // ==========================================
+        function renderResults(options, isTweaked = false) {
+            const resultsSection = document.getElementById('results-section');
+            const cardsContainer = document.getElementById('cards-container');
+            const tweakBadge = document.getElementById('active-tweak-badge');
+
+            if (isTweaked) {
+                tweakBadge.classList.remove('hidden');
+            } else {
+                tweakBadge.classList.add('hidden');
+            }
+
+            const badgeColors = [
+                'bg-blush-100 text-blush-600',
+                'bg-lavender-100 text-lavender-600',
+                'bg-sage-100 text-sage-600'
+            ];
+
+            cardsContainer.innerHTML = options.map((opt, index) => {
+                const badgeStyle = badgeColors[index % badgeColors.length];
+                const delay = index * 90;
+                // Escape HTML safely for display
+                const safeMessage = escapeHtml(opt.message);
+                const safeLabel = escapeHtml(opt.label);
+
+                return `
+                    <article 
+                        class="result-card-enter bg-white rounded-3xl p-5 shadow-card border border-stone-100 space-y-3.5 transition-all hover:border-blush-200"
+                        style="animation-delay: ${delay}ms"
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${badgeStyle}">
+                                ${safeLabel}
+                            </span>
+                        </div>
+
+                        <!-- Message Bubble Preview -->
+                        <div class="bg-cream-100/80 rounded-2xl rounded-bl-sm p-4 text-stone-800 text-sm sm:text-base leading-relaxed font-normal select-all border border-cream-200/60">
+                            ${safeMessage}
+                        </div>
+
+                        <!-- One-Tap Copy Button -->
+                        <div class="flex justify-end">
+                            <button 
+                                type="button"
+                                id="copy-btn-${index}"
+                                onclick="copyMessage(${index})"
+                                class="pill-transition w-full sm:w-auto px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                            >
+                                <span>Copy Text 📋</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyMessage(index) {
+            const option = state.lastOptions[index];
+            if (!option) return;
+
+            // Reliable iFrame-compatible copy using temporary textarea + execCommand('copy')
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = option.message;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById(`copy-btn-${index}`);
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.classList.remove('bg-stone-800', 'hover:bg-stone-700');
+                    btn.classList.add('bg-sage-600', 'text-white');
+                    btn.innerHTML = `<span>Copied! Ready to paste ✨</span>`;
+
+                    setTimeout(() => {
+                        btn.classList.remove('bg-sage-600');
+                        btn.classList.add('bg-stone-800', 'hover:bg-stone-700');
+                        btn.innerHTML = originalHtml;
+                    }, 2200);
+                }
+            } catch (err) {
+                showToast("Couldn't auto-copy—you can tap and hold the text bubble to copy it!", "📋");
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
